@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MSc Attendance Register – Sem 2</title>
+<meta name="claude:search" content="A personal attendance register for MSc semester 2, covering six subjects: Topology, Lebesgue Integration Theory, Rings and Field, Partial Differential Equation, Mechanics and History of Indian Mathematician. Pick the lectures held each day by teacher initials, mark each present, absent, cancelled or swapped, flag holidays, then see percentages and lecture totals per subject. Indigo and saffron look with a switch between light and dark modes and a maths symbol for each subject. Similar to a class attendance tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--tx:#141a33;--mut:#565e7a;--rule:#d9deec;--ac:#2b3a8c;--on:#fff;--panel:#151c3b;--ptx:#f5f6ff;--pmut:#b9bfdd;--hi:#ffb547;--P:#16704a;--A:#b3263a;--C:#55607a;--S:#8a5300;--fs:"STIX Two Text",Cambria,Georgia,serif;--fh:var(--fs)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1022;--paper:#171d36;--tx:#eceefb;--mut:#a3aac8;--rule:#2c3456;--ac:#ffb547;--on:#151c3b;--panel:#232c57;--P:#5fd19b;--A:#ff8f9c;--C:#aab3d0;--S:#f0b65a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1022;--paper:#171d36;--tx:#eceefb;--mut:#a3aac8;--rule:#2c3456;--ac:#ffb547;--on:#151c3b;--panel:#232c57;--P:#5fd19b;--A:#ff8f9c;--C:#aab3d0;--S:#f0b65a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 var(--fs);-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:0 18px 96px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px;padding:16px 18px;background:var(--panel);color:var(--ptx);border-bottom:3px solid var(--hi);border-radius:0 0 12px 12px}
+h1{font:700 21px/1.25 var(--fs);margin:0}
+.sem{display:block;font-weight:400;font-size:15px;color:var(--pmut)}
+#thm{flex:none;background:none;color:var(--ptx);border:1px solid var(--hi);border-radius:20px;padding:7px 13px;font-size:14px}
+#thm:focus-visible,.tabs button:focus-visible{outline-color:var(--hi)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs .in{display:flex;max-width:640px;margin:0 auto}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;background:none;border:0;color:var(--pmut);font-size:14px}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--hi);font-weight:700;box-shadow:inset 0 3px 0 var(--hi)}
+.nav,.tgt{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.nav input[type=date]{flex:1;min-width:0}
+.nav button{width:46px;font-size:22px;line-height:1}
+.nav button,input,select,.ghost{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:9px 12px}
+.ghost{margin:6px 8px 0 0}
+.hero,.all{background:var(--panel);color:var(--ptx);border-radius:12px}
+.hero{margin:14px 0 10px;padding:14px 20px 16px;border-left:6px solid var(--hi)}
+.hero p{margin:0}
+.hero .wd{font:700 42px/1.2 var(--fs)}
+.hero .dt{font-size:18px;color:var(--hi)}
+.link{background:none;border:0;color:var(--ac);padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.holb{width:100%;padding:11px;border:1px dashed var(--mut);border-radius:6px;background:var(--paper);margin:6px 0 2px}
+.holb.on{background:var(--S);color:var(--on);border:1px solid transparent;font-weight:700}
+.lab{margin:20px 0 0;font-weight:700;font-size:19px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pk{position:relative;display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-content:center;text-align:left;padding:10px;background:var(--paper);border:1px solid var(--rule);border-radius:6px}
+.pk .gl{grid-row:span 2;align-self:center;text-align:center;font-size:30px;color:var(--ac)}
+.gl{font-family:var(--fs),"Kalam"}
+.pk b{font-size:19px;line-height:1.2}
+.pk em{font-style:normal;font-size:13px;line-height:1.25;color:var(--mut)}
+.pk.on{background:var(--panel);color:var(--ptx);border-color:var(--hi);box-shadow:0 0 0 1px var(--hi)}
+.pk.on .gl{color:var(--hi)}.pk.on em{color:var(--ptx)}
+.pk small{position:absolute;top:2px;right:8px;font:700 15px var(--fs);color:var(--hi)}
+.pk:active,.st:active{transform:scale(.97)}
+.hint{color:var(--mut);font-size:15px;margin:0 0 8px}
+.sheet,.sub,.tt{background:var(--paper);border:1px solid var(--rule);border-radius:6px}
+.sheet{margin-top:14px;padding:0 14px}
+.slot{padding:14px 0;border-bottom:1px solid var(--rule)}
+.slot:last-child{border:0}
+.slot .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.slot .no{color:var(--mut);margin-right:10px}
+.slot .code{font-weight:700;font-size:22px}
+.slot .nm{color:var(--mut);font-size:15px;margin-left:8px}
+.rm{background:none;border:0;color:var(--mut);font-size:24px;line-height:1;padding:0 4px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.row.two{grid-template-columns:1fr 1fr;margin-top:8px}
+.st{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 2px;border:0;border-left:1px solid var(--rule);background:transparent;font-size:14px}
+.st:first-child{border-left:0}
+.st .g{font-size:18px;line-height:1.1}
+.st.on{color:var(--on);font-weight:700}
+.st.P.on{background:var(--P)}.st.A.on{background:var(--A)}.st.C.on{background:var(--C)}.st.S.on{background:var(--S)}
+.sw{margin-top:12px}
+.sw select{width:100%;margin:6px 0 0}
+.all{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;margin-top:12px}
+.all .mut,.all .cnt b{color:var(--ptx)}
+.all .ok{color:#8fe6bb}.all .low{color:#ffadb7}
+.big{font:700 52px/1.25 var(--fh)}
+.sub{padding:14px;margin-top:10px}
+.sub .h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sub .gl{font-size:24px;color:var(--ac);margin-right:4px}
+.sub .nm{font-weight:700;font-size:20px}
+.pc{font:700 28px var(--fh)}
+.ok{color:var(--P)}.low{color:var(--A)}.mut{color:var(--mut)}
+.bar{position:relative;height:7px;background:var(--rule);border-radius:4px;margin:10px 0}
+.bar i{display:block;height:100%;border-radius:4px}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx)}
+.okb{background:var(--P)}.lowb{background:var(--A)}
+.cnt{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--mut);font-size:15px}
+.cnt b{color:var(--tx);font-variant-numeric:tabular-nums}
+.msg{margin-top:4px;font-size:16px}
+.tt{padding:14px;margin-top:12px}
+.tt input{max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>MSc Attendance Register <span class="sem">Sem 2</span></h1><button id="thm" type="button" onclick="flip()"></button></header>
+<div id="app"></div>
+</main>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<script>
+const SUBJ=["Topology","Lebesgue Integration Theory","Rings and Field","Partial Differential Equation","Mechanics","History of Indian Mathematician"];
+const TEACH=["JGM","HVD","KRB","PGP","RRP","AHH"];
+const GL=["τ","∫","⊕","∂","ℒ","०"];
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const KEY="msc_attendance_v1";
+const $=id=>document.getElementById(id);
+function blank(){return{tt:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},rec:{},hol:{},target:75}}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.tt&&x.rec){x.hol=x.hol||{};return x}}catch(e){}return blank()}
+function save(){D.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}pushDb()}
+let D=load(),tab="today";
+const seen=D.upd||0;
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+let cur=fmt(new Date());
+
+function slots(date){return D.rec[date]||[]}
+function setSlot(date,i,patch){const a=slots(date);Object.assign(a[i],patch);D.rec[date]=a;save();render()}
+function mark(i,st){
+  const x=slots(cur)[i];const p={st:x.st===st?"":st};
+  if(st==="S"&&!x.pr)p.pr="P";
+  setSlot(cur,i,p);
+}
+function setSw(i,v){setSlot(cur,i,{by:v===""?null:+v})}
+function setPr(i,v){setSlot(cur,i,{pr:v})}
+function go(n){const d=parse(cur);d.setDate(d.getDate()+n);cur=fmt(d);render()}
+function addLec(j){const a=slots(cur);a.push({s:j,st:""});D.rec[cur]=a;save();render()}
+function rmSlot(i){const a=slots(cur);a.splice(i,1);D.rec[cur]=a;save();render()}
+function setHol(){if(D.hol[cur])delete D.hol[cur];else D.hol[cur]=1;save();render()}
+
+function slotHtml(x,i){
+  const G={P:"✓",A:"✕",C:"⊘",S:"⇄"};
+  const b=(st,l)=>`<button class="st ${st} ${x.st===st?"on":""}" onclick="mark(${i},'${st}')" aria-pressed="${x.st===st}"><span class="g">${G[st]}</span>${l}</button>`;
+  let h=`<div class="slot"><div class="t"><span><span class="no">${i+1}</span><span class="code">${TEACH[x.s]}</span><span class="nm">${SUBJ[x.s]}</span></span><button class="rm" onclick="rmSlot(${i})" aria-label="Remove this lecture">&times;</button></div><div class="row">${b("P","Present")}${b("A","Absent")}${b("C","Cancelled")}${b("S","Swapped")}</div>`;
+  if(x.st==="S"){
+    const opts=TEACH.map((n,j)=>j===x.s?"":`<option value="${j}"${x.by===j?" selected":""}>${n}</option>`).join("");
+    const p=(v,l)=>`<button class="st ${v} ${x.pr===v?"on":""}" onclick="setPr(${i},'${v}')">${l}</button>`;
+    h+=`<div class="sw"><span class="mut">Lecture taken instead:</span><select onchange="setSw(${i},this.value)"><option value="">Choose teacher</option>${opts}</select><div class="row two">${p("P","I attended")}${p("A","I missed it")}</div></div>`;
+  }
+  return h+"</div>";
+}
+function rToday(){
+  const d=parse(cur),sl=slots(cur),hol=!!D.hol[cur];
+  let h=`<div class="nav"><button onclick="go(-1)" aria-label="Previous day">&lsaquo;</button><input type="date" value="${cur}" onchange="cur=this.value||cur;render()" aria-label="Choose date"><button onclick="go(1)" aria-label="Next day">&rsaquo;</button></div>`;
+  h+=`<div class="hero"><p class="wd">${d.toLocaleDateString(undefined,{weekday:"long"})}</p><p class="dt">${d.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}</p></div>`;
+  if(cur!==fmt(new Date()))h+=`<button class="link" onclick="cur=fmt(new Date());render()">Back to today</button>`;
+  h+=`<button class="holb${hol?" on":""}" onclick="setHol()">${hol?"Holiday: no lectures counted (tap to undo)":"Mark this day as a holiday"}</button>`;
+  if(hol)return h;
+  const n={};sl.forEach(x=>n[x.s]=(n[x.s]||0)+1);
+  h+=`<p class="lab">Select the lectures held today</p><div class="pick">${TEACH.map((t,j)=>`<button class="pk${n[j]?" on":""}" onclick="addLec(${j})"><span class="gl" aria-hidden="true">${GL[j]}</span><b>${t}</b><em>${SUBJ[j]}</em>${n[j]?`<small>&times;${n[j]}</small>`:""}</button>`).join("")}</div>`;
+  h+=`<p class="hint">Tap a teacher once for each lecture held. Two lectures of one subject? Tap twice.</p>`;
+  if(sl.length)h+=`<div class="sheet">${sl.map((x,i)=>slotHtml(x,i)).join("")}</div>`;
+  return h;
+}
+function stats(){
+  const t=SUBJ.map(()=>({p:0,a:0,c:0,sw:0}));
+  for(const d in D.rec)for(const x of D.rec[d]){if(D.hol[d])continue;
+    if(x.st==="P")t[x.s].p++;
+    else if(x.st==="A")t[x.s].a++;
+    else if(x.st==="C")t[x.s].c++;
+    else if(x.st==="S"){t[x.s].sw++;if(x.by!=null){if(x.pr==="P")t[x.by].p++;else if(x.pr==="A")t[x.by].a++}}
+  }
+  return t;
+}
+function rSum(){
+  const t=stats(),T=D.target/100;
+  let P=0,H=0;t.forEach(x=>{P+=x.p;H+=x.p+x.a});
+  const bar=(pc,good)=>`<div class="bar"><i class="${good?"okb":"lowb"}" style="width:${pc}%"></i><b style="left:${D.target}%"></b></div>`;
+  const op=H?P/H*100:0,og=op>=D.target;
+  let h=`<div class="tgt"><label for="tg">Target attendance</label><input id="tg" type="number" min="1" max="100" value="${D.target}" style="width:80px" onchange="D.target=Math.min(100,Math.max(1,+this.value||75));save();render()"><span>%</span></div>`;
+  h+=`<div class="all"><div><div class="mut">All subjects</div><div class="big ${H?(og?"ok":"low"):"mut"}">${H?op.toFixed(1)+"%":"&ndash;"}</div></div><div class="cnt" style="flex-direction:column;text-align:right;gap:2px"><span>Total lectures <b>${H}</b></span><span>Attended <b>${P}</b></span><span>Absent <b>${H-P}</b></span></div></div>${bar(op,og)}<div class="mut" style="font-size:14px;margin-bottom:10px">Cancelled lectures and holidays are not counted. The dark tick marks your target.</div>`;
+  SUBJ.forEach((n,i)=>{
+    const s=t[i],hld=s.p+s.a,pc=hld?s.p/hld*100:0,good=pc>=D.target;
+    let msg="No lectures counted yet.";
+    if(hld){
+      if(good){const m=Math.floor(s.p/T-hld+1e-9);msg=m>0?`You can miss ${m} more and stay on target.`:"On target. Don’t miss the next one."}
+      else msg=T>=1?"Cannot get back to 100%.":`Attend the next ${Math.ceil((T*hld-s.p)/(1-T)-1e-9)} in a row to reach ${D.target}%.`;
+    }
+    h+=`<div class="sub"><div class="h"><span><span class="gl" aria-hidden="true">${GL[i]}</span> <span class="nm">${TEACH[i]}</span> <span class="mut">${n}</span></span><span class="pc ${hld?(good?"ok":"low"):"mut"}">${hld?pc.toFixed(1)+"%":"&ndash;"}</span></div>${bar(pc,good)}<div class="cnt"><span>Total lectures <b>${hld}</b></span><span>Attended <b>${s.p}</b></span><span>Absent <b>${s.a}</b></span><span>Cancelled <b>${s.c}</b></span></div><div class="msg">${msg}</div></div>`;
+  });
+  return h;
+}
+let note="",armed=false,sync="Your records are saved in this browser on this device.",docRef=null,ready=false,tm=null;
+function say(t){note=t;armed=false;render()}
+async function exp(){
+  try{
+    const dl=await claude.use("downloads");
+    if(!dl){say("Saving a backup file isn’t available here.");return}
+    await dl.save({filename:"attendance-backup-"+fmt(new Date())+".json",data:JSON.stringify(D)});
+    say("Backup file saved.");
+  }catch(e){say("The backup file was not saved.")}
+}
+function imp(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const x=JSON.parse(r.result);if(!(x&&x.tt&&x.rec))throw 0;D=x;D.hol=D.hol||{};save();say("Backup restored.")}catch(e){say("This is not a valid backup file.")}};
+  r.readAsText(f);
+}
+function reset(){if(!armed){armed=true;note="";render();return}D=blank();save();say("Everything was deleted.")}
+function rBk(){
+  return `<p class="mut">${sync}</p>${note?`<p>${note}</p>`:""}
+  <button class="ghost" onclick="exp()">Save backup file</button>
+  <div class="tt"><label>Restore from backup<br><input type="file" accept=".json" onchange="imp(this.files[0])"></label></div>
+  <div class="tt"><button class="ghost" onclick="reset()">${armed?"Tap again to delete everything":"Delete everything"}</button></div>`;
+}
+function pushDb(){
+  if(!docRef||!ready)return;clearTimeout(tm);
+  tm=setTimeout(()=>{docRef.set({json:JSON.stringify(D),upd:D.upd}).catch(()=>{})},800);
+}
+function render(){
+  if(tab!=="bk"){note="";armed=false}
+  const names={today:"Today",sum:"Summary",bk:"Backup"};
+  const ICON={today:'<path d="M5 5h14v15H5zM9 3v4M15 3v4M5 10h14"/>',sum:'<path d="M5 20V11M12 20V4M19 20v-6"/>',bk:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'};
+  $("tabs").innerHTML='<div class="in">'+Object.keys(names).map(k=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';render()"${tab===k?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${names[k]}</button>`).join("")+'</div>';
+  $("app").innerHTML={today:rToday,sum:rSum,bk:rBk}[tab]();
+}
+(async()=>{
+  try{
+    const user=await claude.use("user"),d=await claude.use("db");
+    if(!user||!d)return;
+    const id=await user.id();if(!id)return;
+    docRef=d.doc("data/users/"+id+"/attendance");
+    const snap=await docRef.get();
+    if(snap.metadata.fromCache)return;
+    const r=snap.exists?snap.data():null;
+    if(r&&typeof r.json==="string"&&(r.upd||0)>seen){
+      const x=JSON.parse(r.json);
+      if(x&&x.tt&&x.rec){D=x;D.hol=D.hol||{};try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+    }else if(D.upd){await docRef.set({json:JSON.stringify(D),upd:D.upd})}
+    ready=true;
+    sync="Your records are saved on this device and backed up to your Claude account, so they also load on other devices where you open this link.";
+    render();
+  }catch(e){}
+})();
+render();
+const mq=matchMedia("(prefers-color-scheme:dark)"),root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":mq.matches;
+let pick=null;try{pick=localStorage.getItem("msc_theme")}catch(e){}
+function paint(){if(pick&&root.dataset.theme!==pick)root.dataset.theme=pick;$("thm").textContent=isDark()?"☀ Light mode":"☾ Dark mode"}
+function flip(){pick=isDark()?"light":"dark";root.dataset.theme=pick;try{localStorage.setItem("msc_theme",pick)}catch(e){}paint()}
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+paint();mq.addEventListener("change",paint);
+</script>
+</body>
+</html>
